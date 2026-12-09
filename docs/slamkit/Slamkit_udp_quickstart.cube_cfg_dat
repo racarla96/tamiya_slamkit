@@ -1,0 +1,34 @@
+{
+    "selected_cube_model_type" : 0,
+    "slamware_customized_cfg": {
+        "type": "licenceslam",
+        "base": {
+            "config": {
+                "channel": "ros2tcp",
+                "host":"127.0.0.1",
+                "port":9310,
+                "serviceName":"ctrlbus"
+            },
+            "hardware_version": 511,
+            "manufacture_id": 255,
+            "manufacture_name": "Slamtec",
+            "model_id": 1013,
+            "model_name": "Licence"
+        },
+        "lidar": {
+            "config": {
+                "channel": "udp",
+                "host": "192.168.11.2",
+                "port":8089
+            },
+            "enable_imu_lidar_compensation": true,
+            "installation_pose": {
+                "x": 0,
+                "y": 0,
+                "yaw": 0
+            },
+            "require_angular_compensation": false,
+            "reverse_installation": false
+        }
+    }
+}
