@@ -5,6 +5,8 @@
 #include <rpos/system/util/log.h>
 #include <rpos/context/application_context.h>
 #include <boost/make_shared.hpp>
+#include <cstdio>
+#include <cstdlib>
 
 rpos::context::ApplicationContext context;
 
@@ -25,5 +27,9 @@ int main(int argc, char** argv)
 
     context.stopServices();
     rclcpp::shutdown();
-    return 0;
+    // Los destructores de estaticos de las libs de SLAMTEC (contexto global,
+    // hilos de dispositivos) dan segfault/cuelgue tras rclcpp::shutdown().
+    // Todo esta ya parado: salimos sin ejecutarlos.
+    std::fflush(nullptr);
+    std::_Exit(0);
 }

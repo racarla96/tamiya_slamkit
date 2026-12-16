@@ -35,6 +35,7 @@ namespace rp { namespace slamware { namespace utils {
         subLaserScan_.reset();
         subOdometry_.reset();
         subDeadReckon_.reset();
+        pubVelocity_.reset();
     }
 
     void Ros2Node::initConfig(RosNodeConfig& cfg)

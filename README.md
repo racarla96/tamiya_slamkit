@@ -137,8 +137,11 @@ La primera vez tarda (descarga ROS 1/Foxy para el modo heredado; en la Pi,
 más). El contenedor se queda en
 `esperando al ctrlbus en 127.0.0.1:9310` hasta que arranques el paso 6:
 `slamwared` necesita que el bridge de odometría exista antes que él.
-Arranca solo en cada inicio del sistema (`restart: unless-stopped`); para
-pararlo, `docker compose stop`.
+Arranca solo en cada inicio del sistema (`restart: unless-stopped`). Puede
+quedarse en marcha entre pruebas: si paras el launch con Ctrl+C, `slamwared`
+espera y se reconecta solo al volver a lanzarlo. Para pararlo del todo,
+`docker compose stop` (o `docker compose down`, que además borra el
+contenedor; el mapa en memoria se pierde en ambos casos).
 
 ### 5. Compilar el workspace ROS 2
 
