@@ -4,7 +4,7 @@ services:
       # Contexto = raiz del repo (Dockerfile.dockerignore filtra lo que entra).
       # Por defecto construye con los paquetes x86_64 de docs/slamkit (PC de
       # desarrollo). En la Raspberry Pi 5 define en .env (ver .env.example):
-      #   PKG_DIR=docs/slamkit-arm64, SLAMWARE_DEB=..., ROS_BRIDGE_TARBALL=...
+      #   PKG_DIR=docs/slamkit, SLAMWARE_DEB=..., ROS_BRIDGE_TARBALL=...
       context: .
       dockerfile: docker/slamkit_core/Dockerfile
       args:

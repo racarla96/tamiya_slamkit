@@ -10,8 +10,8 @@ ROS 1 + ROS 2 Foxy + `ros1_bridge`.
 Con `docker compose build` desde la raíz del repo (contexto = raíz;
 `Dockerfile.dockerignore` deja pasar solo el `.deb`, el tarball del bridge
 y `entrypoint.sh`). Los paquetes se eligen con `.env` (ver
-`.env.example`): por defecto los x86_64 de `docs/slamkit/`; en la Pi,
-`PKG_DIR=docs/slamkit-arm64` y los nombres aarch64.
+`.env.example`): por defecto los x86_64 de `docs/slamkit/`; en la Pi, los nombres aarch64
+del mismo directorio.
 
 ## Arranque (`entrypoint.sh`)
 

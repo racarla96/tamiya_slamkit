@@ -64,22 +64,30 @@ Raspberry Pi 5 (aarch64); donde cambian se indica.
 | Ubuntu 24.04 64 bits | Base (en la Pi 5: *Ubuntu Server 24.04 LTS* para Raspberry Pi, arm64) | Raspberry Pi Imager |
 | ROS 2 Jazzy (`ros-jazzy-ros-base`) | Bridge de odometría, SDK y bringup | [docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) |
 | `ros-dev-tools` (colcon, rosdep) y `build-essential` | Compilar `ros2_ws` | `sudo apt install ros-dev-tools build-essential` |
-| `ros-jazzy-tf2-geometry-msgs`, `ros-jazzy-tf2-ros` | Dependencias del SDK | `sudo apt install ros-jazzy-tf2-geometry-msgs ros-jazzy-tf2-ros` |
+| `ros-jazzy-tf2-geometry-msgs`, `ros-jazzy-tf2-ros`, `libboost-dev` | Dependencias del SDK (su librería cliente usa `boost/optional.hpp` del sistema) | `sudo apt install ros-jazzy-tf2-geometry-msgs ros-jazzy-tf2-ros libboost-dev` |
 | Docker Engine + plugin compose | Contenedor `slamkit_core` | [docs.docker.com/engine/install/ubuntu](https://docs.docker.com/engine/install/ubuntu/) (motor nativo; **no** Docker Desktop, que no comparte red ni USB con el host) |
 | Usuario en los grupos `docker` y `dialout` | Usar docker sin sudo y leer el lidar | `sudo usermod -aG docker,dialout $USER` y volver a iniciar sesión |
 | `git`, `jq` | Clonar el repo, scripts | `sudo apt install git jq` |
 | RViz (opcional) | Ver el mapa. En la Pi mejor no: lánzalo en el PC, misma red y mismo `ROS_DOMAIN_ID` | `sudo apt install ros-jazzy-rviz2` |
 
-**Paquetes de SLAMTEC** (de [slamtec.com/en/support](https://www.slamtec.com/en/support), sección SLAMKit):
+**Paquetes de SLAMTEC** (de [slamtec.com/en/support](https://www.slamtec.com/en/support), sección SLAMKit → *SDK and Firmware*):
 
-| Fichero | PC (x86_64) | Raspberry Pi 5 (aarch64) |
-|---|---|---|
-| Núcleo `slamware_<ver>_all_<arch>.deb` | `docs/slamkit/` (ya en el repo) | `docs/slamkit-arm64/` (**por descargar**) |
-| Bridge de odometría `slamware_ros_bridge-<arch>-gcc9.tar.gz` | `docs/slamkit/` | `docs/slamkit-arm64/slamware_ros_bridge-aarch64-gcc9.tar.gz` |
-| SDK ROS 2 `slamware_ros2_sdk_linux-<arch>-gcc9.tar.gz` | `docs/slamkit/` | `docs/slamkit-arm64/slamware_ros2_sdk_linux-aarch64-gcc9.tar.gz` |
+| Pieza | Botón en la web | PC (x86_64) | Raspberry Pi 5 (aarch64) |
+|---|---|---|---|
+| Núcleo `slamwared` (`.deb`) | *Developer edition firmware (deb)* | `docs/slamkit/slamware_5.1.1_all_x86_64.deb` ✓ | *aarch64* → `docs/slamkit/slamware_5.1.1_all_aarch64.deb` ✓ |
+| Bridge de odometría | *Odom midware (ros bridge)*, GCC9 | `docs/slamkit/slamware_ros_bridge-x86_64-gcc9.tar.gz` ✓ | *aarch64 GCC9* → `docs/slamkit/slamware_ros_bridge-aarch64-gcc9.tar.gz` ✓ |
+| SDK ROS 2 (fuentes) | *SDK (GCC 9)* → *x86_64_ros2* | `docs/slamkit/slamware_ros2_sdk_linux-x86_64-gcc9.tar.gz` ✓ | el mismo de x86_64 (solo se usan sus fuentes) |
+| Librerías del SDK para aarch64 | *SDK (GCC 9)* → *aarch64_ros* | — | `docs/slamkit/slamware_ros_sdk_linux-aarch64-gcc9.tar.gz` ✓ |
 
-Si los nombres aarch64 reales no coinciden con estos, ajústalos en `.env`
-(paso 2) y en las variables `ROS2_SDK_TARBALL` / `ROS_BRIDGE_TARBALL` de
+SLAMTEC no publica SDK ROS 2 para aarch64. No hace falta:
+`slamware_ros_sdk` (ROS 2) es código fuente, y lo único binario son las
+librerías estáticas de `slamware_sdk`, que vienen para aarch64 en el SDK
+ROS 1 (*aarch64_ros*), misma versión (rpos 5.1.1-rtm). En una máquina
+aarch64, `scripts/setup_ros2_ws.sh` combina ambos automáticamente.
+
+Si los nombres reales de los ficheros no coinciden, ajústalos en `.env`
+(paso 2; `SLAMWARE_DEB`, `ROS_BRIDGE_TARBALL`) o en las variables
+`ROS2_SDK_TARBALL` / `SDK_LIBS_TARBALL` / `ROS_BRIDGE_TARBALL` de
 `scripts/setup_ros2_ws.sh`.
 
 ### 1. Clonar
@@ -96,8 +104,8 @@ cp .env.example .env
 ```
 
 - **PC:** los valores por defecto ya apuntan a `docs/slamkit/` (x86_64).
-- **Pi 5:** descomenta el bloque aarch64 (`PKG_DIR=docs/slamkit-arm64`,
-  `SLAMWARE_DEB=...`, `ROS_BRIDGE_TARBALL=...`).
+- **Pi 5:** cambia `SLAMWARE_DEB` y `ROS_BRIDGE_TARBALL` por las líneas
+  aarch64 comentadas en el mismo fichero.
 
 Dispositivo del lidar (`RPLIDAR_DEVICE`), elige una opción:
 
@@ -210,8 +218,7 @@ teleoperación.
 | Ruta | Contenido |
 |---|---|
 | `docs/rplidar-c1/` | Datasheet, manual y protocolo del RPLIDAR C1 |
-| `docs/slamkit/` | Paquetes y documentación de SLAMKit en **x86_64** (referencia, no se despliega) |
-| `docs/slamkit-arm64/` | Paquetes de SLAMKit en **aarch64** (los que realmente se usan en la Pi 5) |
+| `docs/slamkit/` | Paquetes y documentación de SLAMKit, x86_64 (PC) y aarch64 (Pi 5) |
 | `docker/slamkit_core/` | Imagen del contenedor: `slamwared` + agent + update_server (y ROS1/Foxy para el modo `ODOM_BRIDGE=ros1`) |
 | `docker-compose.yml`, `.env.example` | Orquestación del contenedor (lidar, tarjeta de licencia, red host) |
 | `config/slamware_customized.json` | Config de `slamwared` (lidar y base), sustituye al paso de RoboStudio |
@@ -231,8 +238,9 @@ teleoperación.
 - PC x86_64 (Ubuntu 24.04, Jazzy): funcionando de extremo a extremo con
   `fake_odom` (slamwared ve licencia y lidar; llegan mapa, scan y pose a
   ROS 2).
-- Raspberry Pi 5: preparado (build multi-arquitectura, `.env`, script de
-  setup), sin probar todavía. Faltan los paquetes aarch64 de SLAMTEC en
-  `docs/slamkit-arm64/`.
+- Raspberry Pi 5: todos los paquetes aarch64 están en `docs/slamkit/`.
+  Verificado en emulación arm64 (qemu) desde el PC: la imagen
+  `slamkit_core` se construye y `slamwared` aarch64 arranca, y `ros2_ws`
+  compila entero. Falta probarlo en la Pi real con el hardware.
 - Pendiente: driver de odometría real del chasis Tamiya (> 20 Hz,
   `nav_msgs/Odometry` acumulada en `/odom`).

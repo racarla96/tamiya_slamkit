@@ -15,7 +15,7 @@
 #     ROS_BRIDGE_TARBALL=slamware_ros_bridge-x86_64-gcc9.tar.gz
 #
 #   Raspberry Pi 5 (aarch64):
-#     PKG_DIR=docs/slamkit-arm64
+#     PKG_DIR=docs/slamkit
 #     SLAMWARE_DEB=<deb aarch64>
 #     ROS_BRIDGE_TARBALL=slamware_ros_bridge-aarch64-gcc9.tar.gz
 
