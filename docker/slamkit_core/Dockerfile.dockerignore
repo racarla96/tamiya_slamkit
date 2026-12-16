@@ -1,0 +1,8 @@
+# Contexto de build = raiz del repo. Solo dejamos pasar lo que el Dockerfile
+# copia (BuildKit usa este fichero en vez de /.dockerignore).
+*
+!docker/slamkit_core/entrypoint.sh
+!docs/slamkit/slamware_*.deb
+!docs/slamkit/slamware_ros_bridge-*.tar.gz
+!docs/slamkit-arm64/slamware_*.deb
+!docs/slamkit-arm64/slamware_ros_bridge-*.tar.gz

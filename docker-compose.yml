@@ -1,0 +1,60 @@
+services:
+  slamkit_core:
+    build:
+      # Contexto = raiz del repo (Dockerfile.dockerignore filtra lo que entra).
+      # Por defecto construye con los paquetes x86_64 de docs/slamkit (PC de
+      # desarrollo). En la Raspberry Pi 5 define en .env (ver .env.example):
+      #   PKG_DIR=docs/slamkit-arm64, SLAMWARE_DEB=..., ROS_BRIDGE_TARBALL=...
+      context: .
+      dockerfile: docker/slamkit_core/Dockerfile
+      args:
+        PKG_DIR: ${PKG_DIR:-docs/slamkit}
+        SLAMWARE_DEB: ${SLAMWARE_DEB:-slamware_5.1.1_all_x86_64.deb}
+        ROS_BRIDGE_TARBALL: ${ROS_BRIDGE_TARBALL:-slamware_ros_bridge-x86_64-gcc9.tar.gz}
+    image: tamiya_slamkit/slamkit_core:5.1.1
+    container_name: slamkit_core
+    restart: unless-stopped
+
+    # network_mode: host: slamwared se conecta al bridge de odometria del
+    # host en 127.0.0.1:9310 y slamware_ros_sdk (host) a slamwared en
+    # 127.0.0.1:1445, sin NAT de puertos.
+    network_mode: host
+
+    environment:
+      # host: odometria via slamware_ros2_bridge (ROS 2 Jazzy, en el host).
+      # ros1: modo heredado ROS1 dentro del contenedor (ver entrypoint.sh).
+      ODOM_BRIDGE: "${ODOM_BRIDGE:-host}"
+      # Solo para ODOM_BRIDGE=ros1 con ROS1_BRIDGE=1:
+      ROS_DOMAIN_ID: "0"
+      RMW_IMPLEMENTATION: "rmw_cyclonedds_cpp"
+
+    devices:
+      # RPLIDAR C1 por USB-serie. El paquete SLAMKit instala una regla
+      # udev (/etc/udev/rules.d/rplidar.rules) que crea el symlink
+      # /dev/rplidar para idVendor=10c4 idProduct=ea60 (el chip CP210x
+      # del C1) -- usa ese symlink en el host en vez de /dev/ttyUSB0,
+      # que puede cambiar de numero entre arranques. Sin esa regla en el
+      # host, pon en .env RPLIDAR_DEVICE=/dev/serial/by-id/usb-Silicon_Labs_...
+      # (ruta estable que crea udev del sistema por numero de serie).
+      - "${RPLIDAR_DEVICE:-/dev/rplidar}:/dev/rplidar"
+
+    # check_hw.sh (ejecutado por el entrypoint) tambien sondea la tarjeta
+    # de licencia a traves del bus USB. No hemos podido confirmar su
+    # VID:PID exacto, asi que en vez de listar un /dev/ttyUSBx concreto
+    # que podria no ser el correcto, se monta el bus USB completo y se
+    # corre en modo privileged -- mas permisivo de lo estrictamente
+    # necesario, pero evita fallos de "device not found" por adivinar
+    # mal el nodo. Si mas adelante identificas el VID:PID exacto de la
+    # tarjeta de licencia, cambia esto por una regla udev + "devices:"
+    # especifico y quita "privileged".
+    privileged: true
+    volumes:
+      - "/dev/bus/usb:/dev/bus/usb"
+      # Config del lidar/base para slamwared (sustituye a subir el
+      # cube_cfg_dat con RoboStudio; ver entrypoint.sh, paso 4/5).
+      - "./config/slamware_customized.json:/opt/tamiya/slamware_customized.json:ro"
+
+    # Con network_mode: host no se usa "ports:" (se ignoraria): el
+    # contenedor ya escucha directamente en la IP del host, puertos
+    # 1445/tcp (slamwared) y 80/tcp (update_server) -- ver EXPOSE en
+    # docker/slamkit_core/Dockerfile.

@@ -1,0 +1,14 @@
+slamware_ros_bridge_node:
+  ros__parameters:
+    # Odometria del chasis (nav_msgs/Odometry acumulada). SLAMKit pide > 20 Hz
+    # (ver manual, seccion 3.3.1).
+    odometry_sub_topic: /odom
+    is_accumulated_odometry: true
+    # Scan "virtual" de entrada: solo se usa si la config de slamwared declara
+    # un lidar por ROS. Con el C1 por serie (config/slamware_customized.json) no
+    # hace falta; vacio = no suscribirse (evita reinyectar el /scan que publica
+    # slamware_ros_sdk).
+    scan_sub_topic: ""
+    # Velocidad que manda slamwared cuando se le pide moverse (move_to, etc.).
+    # Fuera de /cmd_vel para que no pise la teleoperacion por defecto.
+    velocity_pub_topic: /slamware/cmd_vel

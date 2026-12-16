@@ -12,3 +12,11 @@ __pycache__/
 
 # Editor
 .vscode/
+
+# Config local de docker compose
+.env
+
+# Codigo del fabricante extraido por scripts/setup_ros2_ws.sh (se regenera)
+ros2_ws/src/slamware_ros_sdk/
+ros2_ws/src/slamware_sdk/
+ros2_ws/src/slamware_ros2_bridge/vendor/
